@@ -178,6 +178,11 @@ export const distributorApi = {
   rejectPayment: (id: string, reason: string) =>
     api.patch(`/admin/distributor/leads/${id}/reject-payment`, { reason }),
 
+  // Admin-only: frees a stuck pincode lock (backend refuses confirmed locks
+  // and locks backed by a payment under review).
+  releasePincodeLock: (pincode: string) =>
+    api.patch(`/admin/distributor/pincodes/${pincode}/release-lock`, {}),
+
   updateIdCreated: (id: string, idCreated: boolean, remark?: string) =>
     api.patch(`/admin/distributor/leads/${id}/id-created`, { idCreated, remark }),
 

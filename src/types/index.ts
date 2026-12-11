@@ -126,6 +126,20 @@ export interface DistributorPaymentEntry {
   createdAt?: string;
 }
 
+// Lock state of a lead's pincode, returned alongside the lead by
+// GET /admin/distributor/leads/:id (backend describePincodeLock). `stuck` =
+// an active 'locked' reservation that no payment under review backs.
+export interface PincodeLockInfo {
+  pincode: string;
+  status: 'locked' | 'confirmed';
+  lockedAt: string;
+  expiresAt: string | null;
+  holderLeadId: string;
+  holder: { name: string; email: string; status: DistributorLeadStatus } | null;
+  expired: boolean;
+  stuck: boolean;
+}
+
 export type LeadCallStatus = 'not_required' | 'pending_call' | 'called' | 'converted';
 
 export type ManualPaymentMode = 'cash' | 'qr' | 'bank_transfer' | 'other';

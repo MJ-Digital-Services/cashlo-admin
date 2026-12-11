@@ -33,7 +33,17 @@ calculator types, categories, users, and the distributor leads pipeline.
   `rejectPayment`. Razorpay/manual mode are gone — no Mark Paid / Cancel
   actions (`MarkPaidModal` deleted). `PaymentSummaryCard` shows the plan and
   a per-stage `base + GST` breakdown (booking ₹1,000 + ₹180, final ₹5,000 +
-  ₹900, or full ₹5,500 + ₹990) plus the total's split.
+  ₹900, or full ₹5,500 + ₹990) plus the total's split. A lead with no
+  submitted payment (no `plan`, no ledger entry, no legacy `qrPayment.utr`)
+  shows "No plan yet" and nothing owed; "Pending" only shows for live leads
+  (`lock_acquired`/`paid`/`activated`), and a rejected stage shows
+  "Rejected".
+- `PincodeLockCard.tsx` (lead detail page) shows who holds the lead's
+  pincode (`pincodeLock` from `GET /leads/:id`): Allotted / Payment under
+  review / Expired / **Stuck**. A stuck lock gets a **Release lock** button
+  (confirm step) for `admin`-role users only, calling
+  `distributorApi.releasePincodeLock` — the backend re-checks and refuses
+  anything a payment backs.
   `LeadInfoCards.tsx`'s `DistributorInfoCard` shows Aadhaar front/back
   thumbnails (read-only — admin views/previews only, never uploads/replaces)
   with a click-to-open lightbox (`ImagePreviewModal`, local to this file).
@@ -59,7 +69,7 @@ calculator types, categories, users, and the distributor leads pipeline.
   before being fixed to show "Payment Info: ..." instead.
 - `src/lib/api.ts` (`distributorApi`) — thin wrapper over backend admin
   endpoints: `approvePayment`/`rejectPayment` (every stage — booking,
-  full, final), `updateIdCreated`, `markRefunded` (payload:
+  full, final), `releasePincodeLock` (admin only), `updateIdCreated`, `markRefunded` (payload:
   `{ method: 'bank_transfer'|'wallet', utr, paymentInfo, remark }`),
   `updateCallStatus`, `exportLeads`.
 - Other dashboard sections (`blogs`, `calculators`, `calculator-types`,

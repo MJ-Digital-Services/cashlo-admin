@@ -195,11 +195,36 @@ const DEFAULT_TOTAL_FEE = { booking: 708000, full: 649000 } as const;
 export function PaymentSummaryCard({ lead }: { lead: DistributorLead }) {
   const fmt = (paise?: number) => (paise != null ? `₹${(paise / 100).toLocaleString('en-IN')}` : '—');
 
-  const plan = lead.plan ?? 'booking';
   const payments = lead.payments || [];
+
+  // A plan only exists once a payment was submitted (submitUtr sets it).
+  // Leads from before plans existed have no `plan` but do have a payment
+  // (ledger entry or legacy qrPayment UTR) — those are booking-plan. A lead
+  // that only verified OTP (or was abandoned) has no plan and owes nothing.
+  const hasPlan = Boolean(lead.plan || payments.length || lead.qrPayment?.utr || lead.totalDistributorFee != null);
+  if (!hasPlan) {
+    return (
+      <div className="bg-white border border-slate-200 rounded-lg p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-sm font-semibold text-slate-900">Payment Summary</h2>
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">
+            No plan yet
+          </span>
+        </div>
+        <p className="text-sm text-slate-500">
+          No payment has been submitted for this lead, so no plan was chosen and nothing is owed.
+        </p>
+      </div>
+    );
+  }
+
+  const plan = lead.plan ?? 'booking';
   const paidSoFar = payments.filter((p) => p.status === 'success').reduce((sum, p) => sum + p.amount, 0);
-  const totalDue = lead.totalDistributorFee ?? (lead.status === 'otp_sent' ? undefined : DEFAULT_TOTAL_FEE[plan]);
-  const pending = totalDue != null ? Math.max(0, totalDue - paidSoFar) : undefined;
+  const totalDue = lead.totalDistributorFee ?? DEFAULT_TOTAL_FEE[plan];
+  // Only a live lead still owes the rest; a cancelled / refunded / lock_lost
+  // lead owes nothing, whatever its plan's total was.
+  const isLive = ['lock_acquired', 'paid', 'activated', 'order_created'].includes(lead.status);
+  const pending = isLive ? Math.max(0, totalDue - paidSoFar) : undefined;
 
   // Every stage this plan charges, with the amount expected for it. Booking
   // plan: ₹1,180 then the remainder; full plan: one ₹6,490 payment.
@@ -214,8 +239,13 @@ export function PaymentSummaryCard({ lead }: { lead: DistributorLead }) {
 
   const stageStatus = (stage: string) => {
     const entries = payments.filter((p) => p.stage === stage);
+    // Legacy booking UTRs live only on qrPayment, with no ledger entry.
+    const legacyReview = stage === 'booking' && !entries.length ? lead.qrPayment?.reviewStatus : undefined;
     if (entries.some((p) => p.status === 'success')) return { text: 'Paid', cls: 'text-emerald-700' };
-    if (entries.some((p) => p.status === 'pending')) return { text: 'Under review', cls: 'text-amber-700' };
+    if (entries.some((p) => p.status === 'pending') || legacyReview === 'pending')
+      return { text: 'Under review', cls: 'text-amber-700' };
+    if (entries.some((p) => p.status === 'failed') || legacyReview === 'rejected')
+      return { text: 'Rejected', cls: 'text-red-600' };
     return { text: 'Not paid', cls: 'text-slate-400' };
   };
 
@@ -255,7 +285,7 @@ export function PaymentSummaryCard({ lead }: { lead: DistributorLead }) {
       </div>
 
       <dl className="grid grid-cols-2 gap-y-2 text-sm">
-        {totalDue != null && totalSplit && (
+        {totalSplit && (
           <>
             <dt className="text-slate-500">Total Distributor Fee</dt>
             <dd className="text-slate-900">
