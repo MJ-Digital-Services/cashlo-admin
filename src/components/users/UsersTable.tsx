@@ -14,6 +14,7 @@ const ROLE_STYLES: Record<string, string> = {
   admin: 'bg-purple-100 text-purple-700',
   editor: 'bg-blue-100 text-blue-700',
   sales: 'bg-teal-100 text-teal-700',
+  sales_viewer: 'bg-slate-100 text-slate-700',
 };
 
 export function UsersTable({ users, currentUserId, isLoading, onEdit, onDelete }: Props) {
@@ -60,7 +61,7 @@ export function UsersTable({ users, currentUserId, isLoading, onEdit, onDelete }
                   <td className="px-4 py-3 text-slate-700">{u.email}</td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${ROLE_STYLES[u.role]}`}>
-                      {u.role}
+                      {u.role === 'sales_viewer' ? 'sales (view only)' : u.role}
                     </span>
                   </td>
                   <td className="px-4 py-3">

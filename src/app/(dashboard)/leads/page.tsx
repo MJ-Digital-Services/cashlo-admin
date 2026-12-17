@@ -9,6 +9,7 @@ import type { MarkRefundedPayload } from '@/components/leads/MarkRefundedModal';
 import { toast } from 'sonner';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
+import { useAuthStore } from '@/stores/authStore';
 
 const STATUS_OPTIONS = [
   { value: '', label: 'All Statuses' },
@@ -57,6 +58,8 @@ export default function LeadsPage() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const searchParams = useSearchParams();
+  // sales_viewer can see leads but not change them (backend enforces this too).
+  const readOnly = useAuthStore((s) => s.user?.role === 'sales_viewer');
 
   const [status, setStatus] = useState(() => searchParams.get('status') || '');
   const [leadCallStatus, setLeadCallStatus] = useState(() => searchParams.get('leadCallStatus') || '');
@@ -417,6 +420,7 @@ export default function LeadsPage() {
         sortBy={sortBy}
         sortOrder={sortOrder}
         onSort={handleSort}
+        readOnly={readOnly}
         onUpdateCallStatus={(id, newStatus) => callStatusMutation.mutate({ id, leadCallStatus: newStatus })}
         onApprovePayment={(id) => approvePaymentMutation.mutate(id)}
         onRejectPayment={(id, reason) => rejectPaymentMutation.mutate({ id, reason })}

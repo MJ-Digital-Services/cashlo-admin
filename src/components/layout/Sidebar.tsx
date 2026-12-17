@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
 import { LayoutDashboard, Calculator, ListTree, FileText, Tag, LogOut, Users, UserCog } from 'lucide-react';
 
-type Role = 'admin' | 'editor' | 'sales';
+type Role = 'admin' | 'editor' | 'sales' | 'sales_viewer';
 
 const navItems: { href: string; label: string; icon: typeof LayoutDashboard; roles?: Role[] }[] = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -14,7 +14,7 @@ const navItems: { href: string; label: string; icon: typeof LayoutDashboard; rol
   { href: '/calculators', label: 'Calculators', icon: Calculator, roles: ['admin', 'editor'] },
   { href: '/blogs', label: 'Blogs', icon: FileText, roles: ['admin', 'editor'] },
   { href: '/categories', label: 'Categories', icon: Tag, roles: ['admin', 'editor'] },
-  { href: '/leads', label: 'Distributor Leads', icon: Users, roles: ['admin', 'sales'] },
+  { href: '/leads', label: 'Distributor Leads', icon: Users, roles: ['admin', 'sales', 'sales_viewer'] },
   { href: '/users', label: 'Users', icon: UserCog, roles: ['admin'] },
 ];
 

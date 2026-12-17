@@ -12,6 +12,8 @@ interface Props {
   sortBy: string;
   sortOrder: 'asc' | 'desc';
   onSort: (field: string) => void;
+  /** View-only (sales_viewer role): hide every control that changes a lead. */
+  readOnly?: boolean;
   onUpdateCallStatus: (id: string, leadCallStatus: string) => void;
   onApprovePayment: (id: string) => void;
   onRejectPayment: (id: string, reason: string) => void;
@@ -177,6 +179,7 @@ export function LeadsTable({
   sortBy,
   sortOrder,
   onSort,
+  readOnly = false,
   onUpdateCallStatus,
   onApprovePayment,
   onRejectPayment,
@@ -223,7 +226,7 @@ export function LeadsTable({
               <th className="text-left px-4 py-3 font-semibold text-slate-600">Call Status</th>
               <th className="text-left px-4 py-3 font-semibold text-slate-600">ID Created</th>
               <SortableHeader label="Updated" field="updatedAt" sortBy={sortBy} sortOrder={sortOrder} onSort={onSort} />
-              <th className="text-left px-4 py-3 font-semibold text-slate-600">Actions</th>
+              {!readOnly && <th className="text-left px-4 py-3 font-semibold text-slate-600">Actions</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -299,6 +302,11 @@ export function LeadsTable({
                   })()}
                 </td>
                 <td className="px-4 py-3">
+                  {readOnly ? (
+                    <span className="text-xs text-slate-700 capitalize">
+                      {lead.leadCallStatus.replace(/_/g, ' ')}
+                    </span>
+                  ) : (
                   <select
                     value={lead.leadCallStatus}
                     onChange={(e) => onUpdateCallStatus(lead._id, e.target.value)}
@@ -310,12 +318,17 @@ export function LeadsTable({
                       </option>
                     ))}
                   </select>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   {lead.status === 'activated' ? (
                     lead.idCreated ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
                         ✓ Created
+                      </span>
+                    ) : readOnly ? (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">
+                        Not Created
                       </span>
                     ) : (
                       <button
@@ -336,6 +349,7 @@ export function LeadsTable({
                     year: 'numeric',
                   })}
                 </td>
+                {!readOnly && (
                 <td className="px-4 py-3">
                   {REVIEWABLE_STATUSES.includes(lead.status) && pendingPayment(lead) && (
                     <button
@@ -354,6 +368,7 @@ export function LeadsTable({
                     </button>
                   )}
                 </td>
+                )}
               </tr>
             ))}
           </tbody>

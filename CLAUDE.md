@@ -22,6 +22,12 @@ calculator types, categories, users, and the distributor leads pipeline.
   `pendingFinalReview` / `pendingBookingReview` (labelled "Pending Payment
   Review" — every `lock_acquired` lead, booking **and** full plan) /
   `pendingIdCreation` / `idCreated` / `refunded` quick filters).
+- **`sales_viewer` role** (label "Sales (view only)"): sees Distributor Leads
+  (list, detail, CSV export) but can't change anything. `leads/page.tsx`
+  passes `readOnly` to `LeadsTable`, which then shows call status / ID
+  Created as plain text and drops the Actions column. The backend enforces
+  the same split (`canEditLeads` in `distributorAdmin.routes.js`), so the UI
+  gating is UX only.
 - `src/components/leads/*` — `LeadInfoCards`, `LeadTimeline`,
   `ApproveRejectUtrModal`, `MarkRefundedModal`. Payment review is **one**
   action for every stage (2026-09-25): `LeadsTable`'s `pendingPayment(lead)`
